@@ -1,34 +1,37 @@
-import os
+import requests
+import json
 
-def jarvis_brain():
+# Aapki API Key
+API_KEY = "AIzaSyBH1ZtZlvBxhynHo2eb3NFH6wVHRYOXSYo"
+URL = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key={API_KEY}"
+
+def ask_gemini():
     print("\n" + "="*30)
-    print("      JARVIS AI CHAT      ")
+    print("   JARVIS HYPER-AI ONLINE   ")
     print("="*30)
     
-    # Boss ka sawal
     query = input("Boss Sumit, kya puchna hai? ")
     
-    # Jarvis ki smart dictionary (इसे आप जितना चाहें बढ़ा सकते हैं)
-    knowledge = {
-        "kaise ho": "Main bilkul thik hoon Boss, aapka digital bodyguard jo hoon!",
-        "nancy": "Nancy toh bahut hi special hain Boss, unhe khush rakhna aapki zimmedari hai.",
-        "purnam devi": "Wo aapki mata ji hain, unka aashirwad hamesha aapke saath rahega.",
-        "time": "System clock check kijiye Boss, main har pal aapke saath hoon.",
-        "who am i": "Aap Sumit hain, mere Boss aur is system ke creator!"
+    if not query.strip(): return
+
+    print("Jarvis: Thinking...")
+
+    headers = {'Content-Type': 'application/json'}
+    data = {
+        "contents": [{"parts": [{"text": f"You are Jarvis, a loyal AI for Boss Sumit. Answer briefly: {query}"}]}]
     }
 
-    # Answer check karna
-    found = False
-    for key in knowledge:
-        if key in query.lower():
-            response = knowledge[key]
-            print(f"\nJARVIS: {response}")
-            # Agar Termux-API hai toh bol kar batayega
-            # os.system(f"termux-tts-speak '{response}'")
-            found = True
-            break
-            
-    if not found:
-        print("\nJARVIS: Maaf kijiye Boss, main is par research kar raha hoon. Kya main Nancy ko call karu?")
+    try:
+        response = requests.post(URL, headers=headers, data=json.dumps(data))
+        result = response.json()
+        
+        # AI ka jawab nikalna
+        answer = result['candidates'][0]['content']['parts'][0]['text']
+        print(f"\nJARVIS: {answer}")
+        
+    except Exception as e:
+        print(f"\nJarvis: Error aa gaya Boss! Shayad key ya network issue hai.")
 
-jarvis_brain()
+if __name__ == "__main__":
+    ask_gemini()
+    
